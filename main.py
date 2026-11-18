@@ -329,87 +329,41 @@ def save_chemical(
 
 
 @route
-
 def calculate_results(state: State, actual_yield_input: str) -> Page:
-
     """Sorts chemicals, finds the limiting reactant, and computes yields."""
-
     state.actual_yield = float(actual_yield_input)
 
-
-
     reactants = []
-
     products = []
 
-
-
     for chem in state.chemicals:
-
         if chem.is_reactant:
-
             reactants.append(chem)
-
         else:
-
             products.append(chem)
 
-
-
     if not reactants or not products:
-
         state.result_message = (
-
             "Error: Need at least one reactant and one product."
-
         )
-
         return results(state)
 
-
-
     limiting = get_limiting_reactant(reactants)
-
-    target_product = products[0]
-
     min_ratio = (
-
         (limiting.mass_grams / limiting.molar_mass) / limiting.coefficient
-
     )
 
-    theoretical_yield = (
+    msg = f"Limiting Reactant: {limiting.name} ({limiting.formula})"
 
-        min_ratio * target_product.coefficient * target_product.molar_mass
-
-    )
-
-
-
-    msg = f"Limiting Reactant: {limiting.name} ({limiting.formula}) | "
-
-    msg += (
-
-        f"Theoretical Yield of {target_product.name}: "
-
-        f"{theoretical_yield:.2f} g"
-
-    )
-
-
-
-    if state.actual_yield > 0:
-
-        percent_yield = (state.actual_yield / theoretical_yield) * 100
-
-        msg += f" | Percent Yield: {percent_yield:.2f}%"
-
-
+    for prod in products:
+        theo_yield = min_ratio * prod.coefficient * prod.molar_mass
+        msg += f" | Theoretical Yield of {prod.name}: {theo_yield:.2f} g"
+        if state.actual_yield > 0:
+            pct_yield = (state.actual_yield / theo_yield) * 100
+            msg += f" (Percent Yield: {pct_yield:.2f}%)"
 
     state.result_message = msg
-
     return results(state)
-
 
 
 
@@ -521,13 +475,9 @@ O2_TEST = Chemical("Oxygen", "O2", 1, 32.0, 32.0, True, "gas")
 H2O_TEST = Chemical("Water", "H2O", 2, 18.0, 0.0, False, "liquid")
 
 EXPECTED_MSG = (
-
     "Limiting Reactant: Hydrogen (H2) | "
-
-    "Theoretical Yield of Water: 18.00 g | "
-
-    "Percent Yield: 50.00%"
-
+    "Theoretical Yield of Water: 18.00 g "
+    "(Percent Yield: 50.00%)"
 )
 
 
